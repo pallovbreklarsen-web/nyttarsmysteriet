@@ -39,3 +39,79 @@ video{width:100%;border-radius:14px;background:#000}
 header{z-index:22}
 #lag{justify-content:safe center;overflow:auto;padding-top:calc(env(safe-area-inset-top) + 90px)}
 #lag video{max-height:62vh;flex-shrink:0}
+
+/* ===== agentdesign ===== */
+@font-face{font-family:AgentHode;src:url(orbitron.woff2) format('woff2');font-display:swap}
+@font-face{font-family:AgentMono;src:url(mono.woff2) format('woff2');font-display:swap}
+:root{--c:#3ee6ff;--g:#ffd25a}
+html,body{background:#040914}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:40;background:repeating-linear-gradient(0deg,transparent 0 3px,#0000001f 3px 4px),radial-gradient(ellipse at center,transparent 60%,#000a)}
+#bg{position:fixed;inset:0;z-index:-1;pointer-events:none}
+header{background:linear-gradient(#0a1426,#060b18ee);border-bottom:1px solid var(--c);box-shadow:0 0 18px #3ee6ff55}
+.hud{display:flex;justify-content:space-between;font:11px AgentMono,monospace;letter-spacing:2px;color:var(--c)}
+.hud i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#4f8;margin-right:6px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.15}}
+.etik{font:10px AgentMono,monospace;letter-spacing:4px;color:#ff8a8a;margin-top:4px}
+#klokke{font:42px/1.15 AgentHode,monospace;letter-spacing:4px}
+#bane{height:8px;background:repeating-linear-gradient(90deg,#1b2a44 0 8px,transparent 8px 11px);margin:4px 0 2px}
+#bane i{background:repeating-linear-gradient(90deg,#f45 0 8px,transparent 8px 11px)}
+#bane span{top:-9px;width:26px;height:26px;color:#fff;transform:rotate(90deg);filter:drop-shadow(0 0 6px #f80)}
+#bane svg{width:100%;height:100%}
+h1,h2{font-family:AgentHode,-apple-system,sans-serif;text-transform:uppercase;letter-spacing:1px;color:var(--g);text-shadow:0 0 14px #ffb30077}
+h1{font-size:27px;animation:glitch 5s infinite}h2{font-size:18px}
+@keyframes glitch{0%,92%,100%{text-shadow:0 0 14px #ffb30077;transform:none}93%{text-shadow:-4px 0 #f05,4px 0 #0ff;transform:translateX(2px) skewX(-6deg)}95%{text-shadow:4px 0 #f05,-4px 0 #0ff;transform:translateX(-3px)}}
+.inn{animation:inn .5s ease-out}@keyframes inn{from{opacity:0;transform:translateY(18px) scale(.97);filter:blur(5px)}}
+.banner{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 12px;border:1px solid #3ee6ff66;background:linear-gradient(100deg,#0d2b45e6,#0a1426e6);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.banner .ikon{width:46px;height:46px;color:var(--c);filter:drop-shadow(0 0 6px var(--c))}.banner div:nth-child(2){flex:1}
+.banner small{display:block;font:10px AgentMono,monospace;letter-spacing:3px;color:#8fd}
+.banner b{font:17px AgentHode,sans-serif;letter-spacing:2px}
+.banner em{font:normal 12px AgentHode,sans-serif;color:#ff6b6b;text-align:right}.banner em small{color:#ff9b9b;letter-spacing:1px}
+.steg{display:flex;gap:3px;margin:7px 0 4px}.steg i{flex:1;height:4px;background:#1b2a44;transform:skewX(-30deg)}
+.steg i.ok{background:var(--c);box-shadow:0 0 6px var(--c)}.steg i.na{background:var(--g);animation:blink .8s steps(2) infinite}
+button{font-family:AgentHode,-apple-system,sans-serif;font-size:15px;letter-spacing:1px;border-radius:0;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);background:linear-gradient(#ffe38a,#f0a818);position:relative}
+button.sek{background:linear-gradient(#1d3a63,#122440);color:#cff6ff;font-size:12px;box-shadow:inset 0 0 0 1px #3ee6ff77}
+.nett button,.nett div,.simon button,.ledning,.stor,#knappen{clip-path:none}
+.boks{background:linear-gradient(160deg,#10223ee8,#0a1328e8);border-radius:0;border:1px solid #3ee6ff44;
+ background-image:linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(160deg,#10223ee8,#0a1328e8);
+ background-repeat:no-repeat;background-size:18px 2px,2px 18px,18px 2px,2px 18px,100% 100%;background-position:0 0,0 0,100% 100%,100% 100%,0 0}
+input,.rad input{font-family:AgentMono,monospace;background:#06101f;border-color:#2b8fb0;border-radius:3px;box-shadow:inset 0 0 8px #3ee6ff33}
+input:focus{outline:none;border-color:var(--g);box-shadow:0 0 10px var(--g)}
+.rad input.n{background:#5a3d00;border-color:var(--g);box-shadow:0 0 7px #ffb30088}
+.nett div{background:#0a1a30;box-shadow:inset 0 0 0 1px #3ee6ff22}.nett .speil{background:linear-gradient(135deg,#7fe8ff,#2a5fa8 45%,#163560);box-shadow:0 0 8px #3ee6ff66}
+.nett .lys{background:radial-gradient(#ff5a6a,#6a0616);box-shadow:0 0 14px #f23}
+.simon button{border-radius:50%;width:130px;justify-self:center;border:6px solid #0b1830;box-shadow:inset 0 0 30px #0008}
+.ledning{border-radius:4px;background-image:repeating-linear-gradient(115deg,#fff3 0 6px,transparent 6px 14px);border-left:14px solid #999;border-right:14px solid #999}
+#blink{border:6px solid #1d3a63;box-shadow:0 0 0 8px #0a1426,0 0 0 9px #3ee6ff55}
+#puslespill{border:2px solid var(--c);box-shadow:0 0 16px #3ee6ff55}
+.stor{border-radius:18px;background:#fff;box-shadow:0 0 18px #ffd25a}
+#knappen{font-family:AgentHode,sans-serif;background:radial-gradient(circle at 40% 30%,#ff8a8a,#d00 55%,#600);box-shadow:0 0 0 10px #222,0 0 0 16px repeating-linear-gradient(45deg,#fd0 0 10px,#000 10px 20px),0 0 50px #f22;border-color:#fd0;animation:puls 1s infinite}
+@keyframes puls{50%{box-shadow:0 0 0 10px #222,0 0 90px #f22}}
+.kode{font-family:AgentHode,monospace;border:1px solid #4f8;box-shadow:0 0 22px #4f86,inset 0 0 20px #4f83;text-shadow:0 0 12px #4f8}
+.bokstav{font-family:AgentHode,sans-serif}
+.prof{border-radius:0;background:linear-gradient(120deg,#2c0c3cee,#160a28ee);border:1px solid #c4f;box-shadow:0 0 20px #a3f7}
+.prof>b{flex:0 0 72px}.prof img{width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid #c4f;box-shadow:0 0 12px #c4f}
+#lag{background:#02060ef2}#lag video{border:2px solid var(--c);box-shadow:0 0 30px #3ee6ff66}
+.sending{font:12px AgentMono,monospace;letter-spacing:4px;color:#f66;margin-bottom:8px}.sending i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#f33;animation:blink .8s steps(2) infinite}
+#innlag{background:#040914fa}
+#innboks{font-size:14px;background:linear-gradient(#b85cff,#6a1fb0);color:#fff;box-shadow:0 0 14px #a3f}
+#varsel{font-size:14px;background:#eaffff;border-left:6px solid #a3f}
+.merke{position:relative;width:170px;height:170px;margin:14px auto;display:grid;place-items:center}.merke img{width:110px;border-radius:50%!important;box-shadow:0 0 30px #ffd25a99}
+.ring{position:absolute;inset:8px;border-radius:50%;border:2px dashed var(--c);animation:snurr 14s linear infinite}.r2{inset:22px;border:3px solid transparent;border-top-color:var(--g);border-bottom-color:var(--g);animation-duration:3s;animation-direction:reverse}
+@keyframes snurr{to{transform:rotate(360deg)}}
+.stempel-liten{display:inline-block;font:13px AgentHode,sans-serif;letter-spacing:4px;color:#ff5a5a;border:2px solid #ff5a5a;padding:4px 12px;transform:rotate(-4deg)}
+.godkjent{display:inline-block;margin:6px auto 12px;padding:10px 22px;font:800 24px/1.2 AgentHode,sans-serif;color:#5f9;border:4px double #5f9;transform:rotate(-7deg);text-shadow:0 0 12px #5f9;animation:stemple .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stemple{from{transform:scale(3.5) rotate(12deg);opacity:0}}
+.fx{position:fixed;z-index:45;pointer-events:none}
+.overfor{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#02060eee;font-family:AgentMono,monospace;color:var(--c);letter-spacing:3px;animation:flimmer .9s forwards}
+.overfor b{font:18px AgentHode,sans-serif;color:var(--g)}
+@keyframes flimmer{0%{opacity:0}10%{opacity:1}20%{opacity:.3;transform:translateX(6px)}30%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+.nektet{inset:0;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 90px #f00;background:#f0022a30;animation:flimmer .8s forwards}
+.nektet b{font:26px AgentHode,sans-serif;color:#fff;background:#c00;padding:10px 18px;transform:rotate(-5deg)}
+.hack{left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 70px);display:flex;gap:10px;align-items:center;text-align:left;padding:10px;background:#1a0626f5;border:1px solid #f4a;box-shadow:0 0 24px #f4a;animation:hack 4.5s forwards}
+.hack img{width:58px;height:58px;border-radius:50%}.hack small{display:block;font:10px AgentMono,monospace;letter-spacing:3px;color:#f7b}
+@keyframes hack{0%{transform:translateX(110%)}8%{transform:translateX(-8px)}12%,88%{transform:none}100%{transform:translateX(-110%)}}
+.gnist{position:fixed;z-index:44;left:50%;top:40%;width:8px;height:8px;border-radius:50%;pointer-events:none;animation:gnist 1s ease-out forwards}
+@keyframes gnist{to{transform:translate(var(--x),var(--y)) scale(0);opacity:0}}
+.boot{position:fixed;inset:0;z-index:50;background:#02060e;padding:30vh 24px;color:#5f9;pointer-events:auto}.boot pre{font:14px/2 AgentMono,monospace;white-space:pre-wrap;margin:0}
+body.fare header{animation:alarm 1s infinite}body.fare{background:#14040a}
+@keyframes alarm{50%{box-shadow:0 0 40px 8px #f22;background:#3a0610}}
