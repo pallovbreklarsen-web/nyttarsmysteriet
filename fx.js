@@ -49,12 +49,32 @@ function blits(cls,html,ms){const e=el('div','fx '+cls,html);document.body.appen
 function gnister(){for(let i=0;i<36;i++){const s=el('i','gnist');const a=Math.random()*7,r=80+Math.random()*200;s.style.setProperty('--x',Math.cos(a)*r+'px');s.style.setProperty('--y',Math.sin(a)*r+'px');s.style.background=['#3ef','#7f7','#fd5','#f4a'][i%4];document.body.appendChild(s);setTimeout(()=>s.remove(),1100)}}
 
 let forrige=null;
+/* hacker-lasting mellom stegene */
+document.head.appendChild(el('style','',`.hacker{position:fixed;inset:0;z-index:35;background:#000;color:#33ff66;font:14px/1.55 ui-monospace,Menlo,monospace;padding:calc(env(safe-area-inset-top) + 24px) 18px;overflow:hidden;text-shadow:0 0 6px #33ff6699}
+.hacker pre{margin:0;white-space:pre-wrap;font:inherit}.hacker .last{margin-top:14px;font-size:16px}.hacker .ok{margin-top:18px;font-size:26px;text-align:center;border:2px solid #33ff66;padding:10px}
+.hacker:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 2px,#0006 2px 4px);pointer-events:none}`));
+function hacker(post){
+  document.querySelectorAll('.hacker').forEach(e=>e.remove());
+  const h=el('div','hacker','<pre></pre><div class="last"></div>');document.body.appendChild(h);
+  const hex=()=>[...Array(5)].map(()=>(Math.random()*65536|0).toString(16).padStart(4,'0').toUpperCase()).join(' ');
+  const velg=a=>a[(post+Math.random()*a.length|0)%a.length];
+  const linjer=['root@agent:~$ ./hack_null.sh',velg(['> KOBLER TIL PROFESSORENS SERVER …','> SPORER RAKETTENS SIGNAL …','> BRYTER INN I KONTROLLROMMET …']),hex(),hex(),
+    velg(['> OMGÅR BRANNMUR ....... OK','> LURER VAKTHUNDEN ..... OK','> KNEKKER PASSORD ...... OK']),hex(),velg(['> PROFESSOREN MERKER INGENTING','> SLETTER SPORENE ETTER OSS','> KOPIERER HEMMELIGE FILER']),hex(),`> LASTER NED OPPDRAG ${String(post).padStart(2,'0')} …`];
+  const pre=h.firstChild,last=h.lastChild;let n=0;
+  const k=setInterval(()=>{
+    if(n<linjer.length){pre.textContent+=linjer[n]+'\n';lyd(500+Math.random()*900,.03,'square',.04)}
+    n++;const p=Math.min(100,Math.round(n/14*100));last.textContent=`[${'█'.repeat(p/5|0)}${'░'.repeat(20-(p/5|0))}] ${p}%`;
+    if(n===14){clearInterval(k);h.appendChild(el('div','ok','TILGANG ÅPNET'));[660,990].forEach((f,i)=>lyd(f,.12,'square',.08,i*.1));setTimeout(()=>h.remove(),600)}
+  },150);
+}
+
 function pynt(){
+  if(filmPaa)return;
   const post=G.post;
   document.body.classList.toggle('start',!post);
   document.getElementById('hvem').textContent=L.mester?'SPILLMESTER':L.agent?'AGENT '+NAVN[L.agent].toUpperCase():'';
   if(post!==forrige){
-    if(forrige!==null&&post&&post<O.length){blits('overfor','<b>⚠ INNKOMMENDE OPPDRAG</b><span>dekrypterer …</span>',900);[220,330,660,990].forEach((f,i)=>lyd(f,.09,'sawtooth',.08,i*.08))}
+    if(forrige!==null&&post&&!L.mester)hacker(post);
     forrige=post;sc.classList.remove('inn');void sc.offsetWidth;sc.classList.add('inn');
   }
   const o=O[post];
@@ -72,7 +92,7 @@ function pynt(){
   if(v&&!sc.querySelector('.godkjent')){sc.prepend(el('div','godkjent','TILGANG<br>GODKJENT'));gnister();}
 }
 new MutationObserver(pynt).observe(sc,{childList:true});
-new MutationObserver(()=>{if(sc.classList.contains('riste'))blits('nektet','<b>TILGANG NEKTET</b>',800)}).observe(sc,{attributes:true,attributeFilter:['class']});
+new MutationObserver(m=>{if(sc.classList.contains('riste')&&m.some(x=>!/\briste\b/.test(x.oldValue||'')))blits('nektet','<b>TILGANG NEKTET</b>',800)}).observe(sc,{attributes:true,attributeFilter:['class'],attributeOldValue:true});
 
 /* bilder av professoren og Bip i meldingene, ramme rundt video */
 function portrett(){

@@ -20,8 +20,10 @@ const del_=(k,v)=>sett({['d/'+k]:v});
 function bruk(){
   lagre();if(!klar)return;
   if(L.mester&&ref){panel();klokk();return}
-  if(G.post!==vist){vist=G.post;tegn()}else if(oppdater)oppdater();
   if(G.film&&G.film.n!==L.film){L.film=G.film.n;lagre();film(G.film.fil,G.film.tekst)}
+  /* neste oppgave starter først når videoen er lukket */
+  if(filmPaa){klokk();return}
+  if(G.post!==vist){vist=G.post;tegn()}else if(oppdater)oppdater();
   meldinger();hintvis();klokk();
 }
 async function kobleTil(kode){
@@ -54,7 +56,7 @@ function pip(f=600,t=.15,type='square',v=.12,d=0){
   o.connect(g).connect(AC.destination);o.start(n);o.stop(n+t);
 }
 const jippi=()=>[523,659,784,1047].forEach((f,i)=>pip(f,.2,'triangle',.2,i*.12));
-const feil=()=>{pip(150,.35,'sawtooth',.2);navigator.vibrate&&navigator.vibrate(200);scene.classList.remove('riste');void scene.offsetWidth;scene.classList.add('riste')};
+const feil=()=>{pip(150,.35,'sawtooth',.2);navigator.vibrate&&navigator.vibrate(200);scene.classList.remove('riste');void scene.offsetWidth;scene.classList.add('riste');setTimeout(()=>scene.classList.remove('riste'),600)};
 function snakk(t,spill){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='nb-NO';u.pitch=spill?1.15:t.startsWith('Psst')||t.startsWith('Fort')?1.6:.4;u.rate=.92;speechSynthesis.speak(u)}catch(e){}}
 
 /* byggeklosser */
@@ -75,10 +77,14 @@ function felter(sel,sjekk){
 }
 
 /* video med reserve hvis filen ikke finnes */
+let filmPaa=false, stoppSkann=()=>{};
 function film(fil,tekst,etter){
+  try{speechSynthesis.cancel()}catch(e){}
+  stoppSkann();filmPaa=true;$('#varsel')&&$('#varsel').remove();
+  if(G.post!==vist){rydd.forEach(f=>f());rydd=[];oppdater=null}
   lag.hidden=false;
   lag.innerHTML=`<video src="video/${fil}" playsinline controls autoplay></video><button id="ferdig">Fortsett</button>`;
-  const slutt=()=>{speechSynthesis&&speechSynthesis.cancel();lag.hidden=true;lag.innerHTML='';etter&&etter()};
+  const slutt=()=>{speechSynthesis&&speechSynthesis.cancel();lag.hidden=true;lag.innerHTML='';filmPaa=false;etter&&etter();bruk()};
   $('video',lag).onerror=()=>{lag.innerHTML=prof(tekst)+'<button id="hor" class="sek">🔊 Hør meldingen</button><button id="ferdig">Fortsett</button>';knapp('#hor',()=>snakk(tekst.replace('BIP: ',''))) ;knapp('#ferdig',slutt);snakk(tekst.replace('BIP: ',''))};
   knapp('#ferdig',slutt);
 }
@@ -92,7 +98,7 @@ function skann(kode,etter){
   const lukk=()=>{aktiv=false;strom&&strom.getTracks().forEach(t=>t.stop());lag.hidden=true;lag.innerHTML=''};
   const funnet=()=>{lukk();jippi();etter()};
   const galt=()=>{pip(150,.3,'sawtooth');$('h2',lag).textContent='Feil lapp! Let videre.'};
-  knapp('#av',lukk);
+  knapp('#av',lukk);stoppSkann=()=>{if(aktiv)lukk()};
   knapp('#ok',()=>$('#res').value.trim().toUpperCase()===kode.ord?funnet():galt());
   function les(t){
     if(!aktiv)return;
@@ -112,7 +118,8 @@ function lappPost(tittel,tekst,lapp,melding,hint){
 /* 3-åringen */
 function liten(spm,valg,riktig){
   return ()=>{vis(`<h1>⭐ Minsteagentens oppdrag ⭐</h1><h2>${spm}</h2><button id="les" class="sek">🔊 Les opp</button><div>${valg.map((v,i)=>`<button class="stor" data-i="${i}">${v[0]}<div style="font-size:15px">${v[1]}</div></button>`).join('')}</div>`);
-    snakk(spm,1);knapp('#les',()=>snakk(spm,1));
+    /* les først opp når ingen video ligger oppå */
+    let sagt=false;hvert(()=>{if(!sagt&&lag.hidden&&!$('.hacker')){sagt=true;snakk(spm,1)}},700);knapp('#les',()=>snakk(spm,1));
     scene.querySelectorAll('.stor').forEach(b=>b.onclick=()=>{if(+b.dataset.i===riktig){snakk('Kjempebra!',1);ferdig('🎉 Kjempebra! 🎉','<p style="font-size:70px">🏅</p>')}else{feil();b.style.opacity=.3}})}
 }
 
@@ -236,11 +243,33 @@ function safe(){
 /* bombeledninger */
 function ledninger(){
   const L_=[['RØD','#d33'],['BLÅ','#36d'],['GRØNN','#2a5'],['GUL','#db2'],['HVIT','#ddd'],['SVART','#111']], orden=['GRØNN','HVIT','BLÅ'];
-  vis(`<h2>✂️ Bombeledningene</h2><p>Kutt <b>tre</b> ledninger i riktig rekkefølge. Kutter dere feil, starter alarmen på nytt.</p><p>📩 Ledetrådene er sendt som hemmelige meldinger til agentene. Les dem høyt for hverandre!</p><div id="l"></div>`);
-  const tegnL=()=>{const n=d('n',0);$('#l').innerHTML=L_.map(l=>`<button class="ledning ${orden.slice(0,n).includes(l[0])?'kuttet':''}" data-f="${l[0]}" style="background:${l[1]};color:${l[0]==='HVIT'||l[0]==='GUL'?'#000':'#fff'}">${l[0]}</button>`).join('');
-    scene.querySelectorAll('.ledning').forEach(b=>b.onclick=()=>{if(b.classList.contains('kuttet'))return;if(b.dataset.f===orden[n]){pip(1200,.08);del_('n',n+1)}else{feil();pip(900,.6,'sawtooth',.2);del_('n',0)}});
+  vis(`<h2>✂️ Bombeledningene</h2><p>Trykk på ledningen for å klippe den ✂️. Kutt <b>tre</b> ledninger i riktig rekkefølge. Kutter dere feil, starter alarmen på nytt.</p><p>📩 Ledetrådene er sendt som hemmelige meldinger til agentene. Les dem høyt for hverandre!</p><div id="l"></div>`);
+  const tegnL=()=>{const n=d('n',0);const kutt=orden.slice(0,n);
+    const kurve=(i)=>{const y=150+i*44,a=i%2?30:-30;return `M62 ${y} C 140 ${y+a}, 220 ${y-a}, 298 ${y}`};
+    const ledn=L_.map((l,i)=>{const p=kurve(i),y=150+i*44,k=kutt.includes(l[0]),strek=k?'stroke-dasharray="43 14 43"':'';
+      return `<g class="ledning ${k?'kuttet':''}" data-f="${l[0]}" role="button" aria-label="${l[0]} ledning" style="cursor:pointer;opacity:${k?.75:1}">
+      <path d="${p}" fill="none" stroke="transparent" stroke-width="36"/>
+      <path d="${p}" pathLength="100" ${strek} fill="none" stroke="#000a" stroke-width="17" transform="translate(0 5)"/>
+      <path d="${p}" pathLength="100" ${strek} fill="none" stroke="${l[0]==='SVART'?'#8a94a6':'#0006'}" stroke-width="15"/>
+      <path d="${p}" pathLength="100" ${strek} fill="none" stroke="${l[1]}" stroke-width="12"/>
+      <path d="${p}" pathLength="100" ${strek} fill="none" stroke="#fff6" stroke-width="3" transform="translate(0 -3)"/>
+      ${k?`<path d="${p}" pathLength="100" stroke-dasharray="0 40 3 14 3 40" fill="none" stroke="#e08a3c" stroke-width="6"/><text x="180" y="${y+8}" text-anchor="middle" font-size="22">⚡</text>`:''}
+      <circle cx="62" cy="${y}" r="9" fill="#c9ced8" stroke="#333" stroke-width="3"/><circle cx="298" cy="${y}" r="9" fill="#c9ced8" stroke="#333" stroke-width="3"/>
+      <text x="28" y="${y+4}" text-anchor="middle" font-size="10" font-weight="700" fill="#e8ecf4" style="font-family:ui-monospace,Menlo,monospace">${l[0]}</text></g>`}).join('');
+    $('#l').innerHTML=`<svg viewBox="0 0 360 420" style="width:100%;max-width:420px;display:block;margin:auto" aria-label="Bombe med seks ledninger">
+      <defs><linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b6475"/><stop offset="1" stop-color="#252b37"/></linearGradient>
+      <linearGradient id="dy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b5e"/><stop offset=".5" stop-color="#c62f26"/><stop offset="1" stop-color="#6d120d"/></linearGradient></defs>
+      ${[0,1,2].map(r=>`<rect x="34" y="${8+r*24}" width="292" height="22" rx="11" fill="url(#dy)"/>`).join('')}
+      <rect x="78" y="4" width="16" height="78" fill="#14161c"/><rect x="266" y="4" width="16" height="78" fill="#14161c"/>
+      <rect x="6" y="82" width="348" height="332" rx="16" fill="url(#mt)" stroke="#8a94a6" stroke-width="3"/>
+      <rect x="54" y="126" width="252" height="272" rx="8" fill="#0b0f18"/>
+      ${[[20,96],[340,96],[20,400],[340,400]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#aab2c0"/><path d="M${x-4} ${y}h8" stroke="#333" stroke-width="2"/>`).join('')}
+      <rect x="120" y="88" width="120" height="32" rx="5" fill="#120000" stroke="#ff3b30"/><text id="btid" x="180" y="112" text-anchor="middle" font-size="24" font-weight="700" fill="#ff3b30" style="font-family:ui-monospace,Menlo,monospace">${$('#klokke').textContent}</text>
+      <circle cx="90" cy="104" r="8" fill="${n===3?'#3f6':'#ff3b30'}">${n===3?'':'<animate attributeName="opacity" values="1;.15;1" dur="1s" repeatCount="indefinite"/>'}</circle>
+      <text x="290" y="110" text-anchor="middle" font-size="22">☢️</text>${ledn}</svg>`;
+    scene.querySelectorAll('.ledning').forEach(b=>b.onclick=()=>{if(b.classList.contains('kuttet'))return;if(b.dataset.f===orden[n]){pip(1200,.08);pip(200,.12,'sawtooth',.15,.05);del_('n',n+1)}else{feil();pip(900,.6,'sawtooth',.2);del_('n',0)}});
     if(n===3)vent(()=>ferdig('Bomben er uskadeliggjort!','<p>Neste bokstav:</p><div class="bokstav">F</div>'),600)};
-  oppdater=tegnL;tegnL();hintKnapp(['Sjekk meldingene, og se professorens siste video en gang til.','Rekkefølgen er grønn, hvit, …']);
+  oppdater=tegnL;tegnL();hvert(()=>{const t=$('#btid');if(t)t.textContent=$('#klokke').textContent},500);hintKnapp(['Sjekk meldingene, og se professorens siste video en gang til.','Rekkefølgen er grønn, hvit, …']);
 }
 
 /* hjernenøtter */
