@@ -117,9 +117,9 @@ function lappPost(tittel,tekst,lapp,melding,hint){
 
 /* 3-åringen */
 function liten(spm,valg,riktig){
-  return ()=>{vis(`<h1>⭐ Minsteagentens oppdrag ⭐</h1><h2>${spm}</h2><button id="les" class="sek">🔊 Les opp</button><div>${valg.map((v,i)=>`<button class="stor" data-i="${i}">${v[0]}<div style="font-size:15px">${v[1]}</div></button>`).join('')}</div>`);
-    /* les først opp når ingen video ligger oppå */
-    let sagt=false;hvert(()=>{if(!sagt&&lag.hidden&&!$('.hacker')){sagt=true;snakk(spm,1)}},700);knapp('#les',()=>snakk(spm,1));
+  return ()=>{vis(`<h1>⭐ Siennas oppdrag ⭐</h1><h2>${spm}</h2><button id="les" class="sek">🔊 Les opp</button><div>${valg.map((v,i)=>`<button class="stor" data-i="${i}">${v[0]}<div style="font-size:15px">${v[1]}</div></button>`).join('')}</div>`);
+    /* leses bare opp når noen trykker, så den aldri går oppå en video på en annen telefon */
+    knapp('#les',()=>snakk(spm,1));
     scene.querySelectorAll('.stor').forEach(b=>b.onclick=()=>{if(+b.dataset.i===riktig){snakk('Kjempebra!',1);ferdig('🎉 Kjempebra! 🎉','<p style="font-size:70px">🏅</p>')}else{feil();b.style.opacity=.3}})}
 }
 
@@ -303,9 +303,28 @@ function storKnapp(){
 }
 function seier(){const fra=vist;if(G.post===fra)sett({post:POSTER.length-1,d:null,stoppet:Math.max(0,G.slutt-Date.now()),film:{n:Date.now(),fil:'seier.mp4',tekst:'Neeei! Dere stoppet raketten! Alle planene mine er ødelagt. Jeg kommer tilbake …'}})}
 function vunnet(){
-  const t=G.stoppet||0;
-  vis(`<h1>🎆 VERDEN ER REDDET! 🎆</h1><p style="font-size:60px">🏆🦸‍♀️🦸🎇</p><p>Raketten ble stoppet med <b>${Math.floor(t/60000)} min ${Math.floor(t/1000)%60} sek</b> igjen.</p><h2>Godt nytt år, agenter!</h2>`);
-  jippi();hvert(()=>{const s=document.createElement('div');s.textContent=['🎆','🎇','✨','🎉'][Math.random()*4|0];s.style.cssText=`position:fixed;left:${Math.random()*90}%;top:${Math.random()*80}%;font-size:${30+Math.random()*50}px;transition:all 1s;pointer-events:none`;document.body.appendChild(s);setTimeout(()=>{s.style.opacity=0;s.style.transform='scale(2)'},50);setTimeout(()=>s.remove(),1100)},300);
+  const t=G.stoppet||0,igjen=`${String(Math.floor(t/60000)).padStart(2,'0')}:${String(Math.floor(t/1000)%60).padStart(2,'0')}`;
+  vis(`<style>.rapport{font-family:ui-monospace,Menlo,monospace;text-align:left;max-width:420px;margin:auto}
+  .rapport .kort{border:1px solid #33ff6699;background:#02140a;border-radius:6px;padding:12px 14px;margin:12px 0;box-shadow:0 0 18px #33ff6633;color:#c9ffd9}
+  .rapport .rad2{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed #33ff6644}.rapport .rad2:last-child{border:0}
+  .rapport b.g{color:#33ff66}.stempelF{display:block;width:max-content;margin:14px auto;padding:8px 16px;border:4px double #facc15;color:#facc15;font:800 22px ui-monospace,Menlo,monospace;letter-spacing:3px;transform:rotate(-6deg);animation:stemple .5s 1.4s both}
+  @keyframes stemple{from{opacity:0;transform:scale(3) rotate(-6deg)}to{opacity:1;transform:scale(1) rotate(-6deg)}}
+  .emblem{display:block;margin:4px auto;width:150px;filter:drop-shadow(0 0 16px #3ee6ffaa)}.gnist2{position:fixed;width:5px;height:5px;border-radius:50%;pointer-events:none;z-index:5;transition:transform 1.1s cubic-bezier(.1,.7,.3,1),opacity 1.1s}</style>
+  <div class="rapport">
+  <svg class="emblem" viewBox="0 0 120 130" aria-hidden="true"><path d="M60 4 L112 22 V62 C112 96 90 116 60 127 C30 116 8 96 8 62 V22 Z" fill="#0b1b33" stroke="#3ee6ff" stroke-width="4"/><path d="M60 14 L102 29 V62 C102 90 85 106 60 116 C35 106 18 90 18 62 V29 Z" fill="none" stroke="#facc15" stroke-width="1.5"/><path d="M60 36 l7.6 16.4 18 2 -13.4 12.2 3.8 17.8 -16 -9 -16 9 3.8 -17.8 -13.4 -12.2 18 -2z" fill="#facc15"/><text x="60" y="102" text-anchor="middle" font-size="11" letter-spacing="3" fill="#3ee6ff" font-family="monospace">ELITE</text></svg>
+  <h1 style="text-align:center">VERDEN ER REDDET</h1>
+  <span class="stempelF">OPPDRAG FULLFØRT</span>
+  <div class="kort"><b class="g">&gt; SLUTTRAPPORT · TOPPHEMMELIG</b>
+    <div class="rad2"><span>Atomraketten</span><b class="g">STANSET</b></div>
+    <div class="rad2"><span>Professor Null</span><b class="g">AVSLØRT</b></div>
+    <div class="rad2"><span>Roboten Bip</span><b class="g">REDDET</b></div>
+    <div class="rad2"><span>Tid igjen på klokka</span><b class="g">${igjen}</b></div></div>
+  <div class="kort"><b class="g">&gt; AGENTER FORFREMMET</b>${[1,2,3,4].map(n=>`<div class="rad2"><span>Agent ${navn(n)}</span><b>★ TOPPAGENT</b></div>`).join('')}
+    <div class="rad2"><span>Agent Sienna</span><b>★ ÆRESMEDALJE</b></div></div>
+  <p style="text-align:center">Hovedkvarteret takker.<br><b style="font-size:20px">Godt nytt år, agenter.</b></p></div>`);
+  jippi();hvert(()=>{const x=10+Math.random()*80,y=8+Math.random()*55,f=['#3ee6ff','#33ff66','#facc15','#ff5a6a'][Math.random()*4|0];
+    for(let i=0;i<22;i++){const g=document.createElement('i');g.className='gnist2';g.style.cssText=`left:${x}%;top:${y}%;background:${f};box-shadow:0 0 8px ${f}`;document.body.appendChild(g);
+      const a=i/22*7,r=50+Math.random()*60;setTimeout(()=>{g.style.transform=`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+30}px)`;g.style.opacity=0},40);setTimeout(()=>g.remove(),1200)}},650);
 }
 
 /* start */
@@ -326,7 +345,8 @@ function start(){
     return;
   }
   const lagt=[...new Set(Object.values(G.agenter||{}))].sort().map(n=>NAVN[n]).join(', ');
-  vis(`<h1>Nyttårsmysteriet</h1><p style="font-size:60px">🚀</p><div class="boks">En ond professor vil ta over verden. Dere er de eneste agentene som kan stoppe raketten før den skytes opp.</div><p>Du er agent ${navn(L.agent)}.<br>Tilkoblet: ${lagt}</p><button id="s">▶️ Start oppdraget</button><p class="liten">Start når alle er koblet til.</p>`);
+  vis(`<h1>Nyttårsmysteriet</h1><p style="font-size:60px">🚀</p><div class="boks">En ond professor vil ta over verden. Dere er de eneste agentene som kan stoppe raketten før den skytes opp.</div><p>Du er agent ${navn(L.agent)}.<br>Tilkoblet: ${lagt}</p><button id="s">▶️ Start oppdraget</button><p class="liten">Start når alle er koblet til.</p><button class="sek" id="bytt">Bytt spiller</button>`);
+  knapp('#bytt',byttSpiller);
   oppdater=()=>{if(G.post===0)start()};
   knapp('#s',()=>{pip(440,.1);const n=new Date(),k21=new Date(n);k21.setHours(21,0,0,0);
     const slutt=(n.getMonth()===11&&n.getDate()===31&&n.getHours()>=19&&k21-n>0)?+k21:Date.now()+3600000;sett({slutt,post:1,d:null,film:{n:Date.now(),fil:'intro.mp4',tekst:INTRO}})});
@@ -393,11 +413,11 @@ const MESTER=[
  ['Venter på start','Trykk «Start oppdraget» på en av barnas telefoner.',[]],
  ['Kryssord','RAKETT, BJØRN, SNØMANN, PLUTO, ELEFANT, SPION, VULKAN, PANDA, KOMPASS. Gult ord: KJØLESKAP.',['Har alle lest hintene sine høyt?','Det gule ordet står ovenfra og ned.','Det gule ordet holder maten kald.']],
  ['Lapp ved kjøleskapet','Skann lapp A (reservekode ISBIT).',['Se godt på siden og inni døra.']],
- ['Minsteagenten: Elsa','Anna',['Navnet hennes begynner på A.']],
+ ['Sienna: Elsa','Anna',['Navnet hennes begynner på A.']],
  ['Laserspeil','Strålen: bort, ned, venstre, ned, høyre, opp og ut til høyre.',['Følg strålen fra start, ett speil om gangen.','Snakk sammen: hvem har speilet der strålen går feil?']],
  ['Kodeknekkeren (hengelås 1)','7314',['Start med linjene som utelukker tall.','Har dere lest alle hemmelige meldinger?','Koden begynner med 7.']],
  ['Lapp i boksen','Skann lapp B (KOMET).',['Den ligger inni boksen.']],
- ['Minsteagenten: Peppa','Gris',['Hun sier nøff.']],
+ ['Sienna: Peppa','Gris',['Hun sier nøff.']],
  ['Puslespill','Hver agent pusler sin del. Kartet: ut til postkassen.',['Se etter linjer som fortsetter til neste brikke.','Les hele kartet sammen når det er ferdig.']],
  ['Lapp ved postkassen','Skann lapp C (UGLE).',['Se under og bak postkassen.']],
  ['Reaktoren','Gjenta lys og lyd, fire runder. Hver har sin knapp.',['Husk når din farge kommer.','Tell høyt sammen mens lysene spilles.']],
@@ -440,14 +460,19 @@ function panel(){
   $('#mlogg').innerHTML=Object.values(G.meld||{}).reverse().map(h=>`<div class="liten">Sendt til ${h.til?NAVN[h.til]:'alle'}: ${esc(h.t)}</div>`).join('');
 }
 
+/* logg ut denne telefonen så den kan velge ny spiller eller bli spillmester */
+async function byttSpiller(){
+  try{if(ref)await ref.child('agenter/'+L.meg).set(null)}catch(e){}
+  ref=null;L.agent=0;L.mester=false;G=tom();lagre();location.reload();
+}
 /* voksenmeny */
 let hold;const kl=$('#klokke');
-kl.addEventListener('pointerdown',()=>hold=setTimeout(()=>{lag.hidden=false;lag.innerHTML='<h2>Voksenmeny</h2><button id="a">Hopp over posten</button><button id="b">+5 minutter</button><button id="c">Start helt på nytt</button><button class="sek" id="d">Lukk</button>';const l=()=>{lag.hidden=true;lag.innerHTML=''};knapp('#a',()=>{l();if(G.post<POSTER.length-1)sett({post:G.post+1,d:null,stoppet:Math.max(0,G.slutt-Date.now())})});knapp('#b',()=>{sett({slutt:G.slutt+300000});l()});knapp('#c',()=>{l();if(confirm('Starte spillet på nytt for alle?'))sett({post:0,slutt:0,stoppet:0,d:null,film:null,meld:null})});knapp('#d',l)},2000));
+kl.addEventListener('pointerdown',()=>hold=setTimeout(()=>{lag.hidden=false;lag.innerHTML='<h2>Voksenmeny</h2><button id="a">Hopp over posten</button><button id="b">+5 minutter</button><button id="c">Start helt på nytt</button><button id="e">Bytt spiller</button><button class="sek" id="d">Lukk</button>';const l=()=>{lag.hidden=true;lag.innerHTML=''};knapp('#a',()=>{l();if(G.post<POSTER.length-1)sett({post:G.post+1,d:null,stoppet:Math.max(0,G.slutt-Date.now())})});knapp('#b',()=>{sett({slutt:G.slutt+300000});l()});knapp('#c',()=>{l();if(confirm('Starte spillet på nytt for alle?'))sett({post:0,slutt:0,stoppet:0,d:null,film:null,meld:null})});knapp('#e',byttSpiller);knapp('#d',l)},2000));
 ['pointerup','pointerleave','pointercancel'].forEach(n=>kl.addEventListener(n,()=>clearTimeout(hold)));
 $('#innboks').onclick=innboks;
 (async()=>{
   if(L.G)G=Object.assign(tom(),L.G);
-  if(L.kode&&L.kode!=='-'){try{await kobleTil(L.kode)}catch(e){L.kode='';G=tom()}}
+  if(L.kode&&L.kode!=='-'&&(L.agent||L.mester)){try{await kobleTil(L.kode)}catch(e){L.kode='';G=tom()}}
   klar=true;bruk();if(vist<0){tegn()}
 })();
 addEventListener('pointerdown',()=>{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()});

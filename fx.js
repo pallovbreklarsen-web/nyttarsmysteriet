@@ -19,7 +19,7 @@ const I={
  hjerne:ik('<path d="M24 10c-4-6-14-3-13 4-6 2-7 10-2 13-2 7 6 12 11 9 1 4 4 4 4 0zM24 10c4-6 14-3 13 4 6 2 7 10 2 13 2 7-6 12-11 9-1 4-4 4-4 0z"/>'),
  rakett:ik('<path d="M24 5c8 6 9 18 6 29H18c-3-11-2-23 6-29zM18 26l-7 8v6l8-6M30 26l7 8v6l-8-6M20 39l4 6 4-6"/><circle cx="24" cy="18" r="4"/>')};
 /* [ikon, kodenavn] per post */
-const O=[null,['nett','CYBERLÅS'],['qr','KALDT SPOR'],['stj','MINSTEAGENT'],['laser','SATELLITT'],['laas','HVELVET'],['qr','BOKSEN'],['stj','MINSTEAGENT'],['kart','KARTET'],['qr','UTEPOST'],['atom','REAKTOREN'],['radio','SIGNALET'],['laas','REDD BIP'],['qr','DYRKEHAGEN'],['saks','BOMBEN'],['hjerne','HJERNELÅS'],['qr','NØKKELKORT'],['rakett','NEDSTENGING']];
+const O=[null,['nett','CYBERLÅS'],['qr','KALDT SPOR'],['stj','AGENT SIENNA'],['laser','SATELLITT'],['laas','HVELVET'],['qr','BOKSEN'],['stj','AGENT SIENNA'],['kart','KARTET'],['qr','UTEPOST'],['atom','REAKTOREN'],['radio','SIGNALET'],['laas','REDD BIP'],['qr','DYRKEHAGEN'],['saks','BOMBEN'],['hjerne','HJERNELÅS'],['qr','NØKKELKORT'],['rakett','NEDSTENGING']];
 
 /* lyd */
 const lyd=(f,t,type,v,d)=>{try{pip(f,t,type,v,d)}catch(e){}};
