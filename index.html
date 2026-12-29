@@ -9,14 +9,19 @@
 <meta name="theme-color" content="#0b1026">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=6">
 <title>Nyttårsmysteriet</title>
 </head>
 <body>
-<main>
-  <img src="icon-192.png" alt="">
-  <h1>Nyttårsmysteriet</h1>
-  <p>Spillmesteren våkner snart …</p>
-</main>
+<header id="topp" hidden><div id="klokke">60:00</div><div id="bane"><i></i><span>🚀</span></div></header>
+<main id="scene"></main>
+<button id="innboks" hidden></button>
+<div id="innlag" hidden></div>
+<div id="lag" hidden></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="jsQR.js"></script>
+<script src="spill.js?v=5"></script>
 </body>
 </html>
