@@ -19,9 +19,10 @@ const d=(k,std)=>(G.d&&G.d[k]!==undefined)?G.d[k]:std;
 const del_=(k,v)=>sett({['d/'+k]:v});
 function bruk(){
   lagre();if(!klar)return;
+  if(L.mester&&ref){panel();klokk();return}
   if(G.post!==vist){vist=G.post;tegn()}else if(oppdater)oppdater();
   if(G.film&&G.film.n!==L.film){L.film=G.film.n;lagre();film(G.film.fil,G.film.tekst)}
-  meldinger();klokk();
+  meldinger();hintvis();klokk();
 }
 async function kobleTil(kode){
   if(!window.firebase)throw new Error('ingen nett');
@@ -29,9 +30,9 @@ async function kobleTil(kode){
   await firebase.auth().signInAnonymously();
   const r=firebase.database().ref('spill/'+kode);
   const forste=await r.once('value');
-  ref=r;L.kode=kode;G=Object.assign(tom(),forste.val()||{});L.film=G.film?G.film.n:0;lagre();
+  ref=r;L.kode=kode;G=Object.assign(tom(),forste.val()||{});L.film=G.film?G.film.n:0;L.hint=Math.max(0,...Object.keys(G.meld||{}).map(Number));lagre();
   r.on('value',s=>{G=Object.assign(tom(),s.val()||{});bruk()},()=>alert('Mistet tilgangen til spillet.'));
-  if(L.agent)r.child('agenter/'+L.meg).set(L.agent);
+  r.child('agenter/'+L.meg).set(L.mester?null:L.agent||null);
 }
 
 let rydd=[];
@@ -60,10 +61,10 @@ function snakk(t,spill){try{speechSynthesis.cancel();const u=new SpeechSynthesis
 function vis(html){scene.innerHTML=html;window.scrollTo(0,0)}
 function knapp(sel,f){const e=$(sel);if(e)e.onclick=f}
 const prof=t=>{const bip=t.startsWith('BIP: ');return `<div class="prof"><b>${bip?'🤖':'🧑‍🔬'}</b><div><b style="font-size:15px;color:#d9f">${bip?'Roboten Bip':'Professor Null'}:</b><br>${t.replace('BIP: ','')}</div></div>`};
-function hintKnapp(h){scene.insertAdjacentHTML('beforeend','<button class="sek" id="hint">💡 Hint</button><div id="hinttekst"></div>');let n=0;knapp('#hint',()=>{if(n<h.length)$('#hinttekst').insertAdjacentHTML('beforeend',`<div class="boks">${h[n++]}</div>`)})}
-function neste(fra=vist){if(G.post===fra)sett({post:fra+1,d:null})}
+function hintKnapp(){} /* barna kan ikke be om hint – spillmesteren sender dem */
+function neste(fra=vist,film){if(G.post===fra)sett(Object.assign({post:fra+1,d:null},film&&{film}))}
 let ferdigVist=-1;
-function ferdig(tittel,innhold,tekst='Videre'){if(ferdigVist===vist)return;ferdigVist=vist;const fra=vist;jippi();rydd.forEach(f=>f());rydd=[];oppdater=null;vis(`<h1>${tittel}</h1>${innhold}<button id="v">${tekst}</button>`);knapp('#v',()=>neste(fra))}
+function ferdig(tittel,innhold,tekst='Videre',film){if(ferdigVist===vist)return;ferdigVist=vist;const fra=vist;jippi();rydd.forEach(f=>f());rydd=[];oppdater=null;vis(`<h1>${tittel}</h1>${innhold}<button id="v">${tekst}</button>`);knapp('#v',()=>neste(fra,film))}
 /* felles skrivefelt: alle ser det de andre skriver */
 function felter(sel,sjekk){
   const F=[...scene.querySelectorAll(sel)];
@@ -206,8 +207,30 @@ function morse(){
   vis(`<h2>📡 Signal fra en hemmelig agent</h2><p>Et kodeord på tre bokstaver sendes med lys og lyd. Kort blink = prikk, langt blink = strek. Skriv inn kodeordet.</p><div id="blink"></div><button id="spill">▶️ Spill signalet</button><div><input id="o" maxlength="3" size="4" autocomplete="off"><button id="ok">Svar</button></div><div class="boks" style="columns:3;font-family:ui-monospace,Menlo,monospace">${Object.entries(M).map(([b,k])=>`${b} ${k.replace(/\./g,'•').replace(/-/g,'▬')}`).join('<br>')}</div>`);
   let opptatt=false;
   knapp('#spill',()=>{if(opptatt)return;opptatt=true;let t=300;for(const b of 'SOS'){for(const s of M[b]){const d=s==='.'?200:650;vent(()=>{$('#blink').classList.add('paa');pip(700,d/1000,'sine',.2);vent(()=>$('#blink').classList.remove('paa'),d)},t);t+=d+300}t+=1100}vent(()=>opptatt=false,t)});
-  felter('#o',()=>{if(d('ok'))ferdig('Signalet er tydet!','<p>Neste ledetråd: Gå ut i <b>Dyrkehagen</b> og finn den hemmelige lappen!</p>','Vi går ut')});knapp('#ok',()=>$('#o').value.trim()==='SOS'?del_('ok',1):feil());
+  felter('#o',()=>{if(d('ok'))ferdig('Signalet er tydet!','<p>Det var et nødrop fra <b>Bip</b>! Noe har skjedd med ham.</p>','Se hva som har skjedd',{n:Date.now(),fil:'bipfanget.mp4',tekst:'Trodde dere Bip skulle få hjelpe dere? Ha ha! Jeg har tatt batteriet hans og låst det i safen. Uten strøm sier han ingenting!'})});knapp('#ok',()=>$('#o').value.trim()==='SOS'?del_('ok',1):feil());
   hintKnapp(['Det er tre bokstaver, med en pause mellom hver.','Korte blink er prikker, lange er streker. Første og siste bokstav er like.','Det er nødsignalet alle agenter kjenner.']);
+}
+
+/* safen med Bips batteri */
+function safe(){
+  const HINT=['Det første tallet er halvparten av det andre.','Det andre tallet er like mange bein som en edderkopp har.','Det tredje tallet er halvparten av det første.','Det siste tallet får du når du legger sammen det første og det tredje.'];
+  const fra=vist;let apnet=false;
+  vis(`<style>.skap{position:relative;width:190px;height:150px;margin:10px auto;border:6px solid #8a94a6;border-radius:14px;background:#05080f;perspective:600px}
+  .skap .inni{font-size:66px;line-height:138px;text-align:center}.skap .dor{position:absolute;inset:0;border-radius:8px;background:linear-gradient(135deg,#9aa4b5,#4a5366);transform-origin:left center;transition:transform 1.6s ease-in-out;display:flex;align-items:center;justify-content:center;font-size:54px}
+  .skap.opp .dor{transform:rotateY(-112deg)}.disp{font:700 34px ui-monospace,Menlo,monospace;letter-spacing:8px;background:#021407;color:#4ade80;border:2px solid #1f8a4c;border-radius:10px;padding:8px;max-width:230px;margin:8px auto}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:240px;margin:auto}.pad button{margin:0;padding:12px 0;font-size:24px;width:100%}</style>
+  <h2>🔋 Redd Bip!</h2><p>Professoren har låst Bips batteri i safen. Hver agent kjenner <b>ett hint</b>. Les det høyt! Tast ett tall hver.</p><div class="boks">${[1,2,3,4].map(n=>minTur(n)?`${navn(n)}: ${HINT[n-1]}`:`<span style="opacity:.55">🔒 ${navn(n)} vet noe mer</span>`).join('<br><br>')}</div>
+  <div class="skap"><div class="inni">🔋</div><div class="dor">🔒</div></div><div class="disp" aria-live="polite"></div><p class="tur"></p><div class="pad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button class="sek" data-k="${k}">${k}</button>`).join('')}<span></span><button class="sek" data-k="0">0</button></div><button id="open">OPEN</button><div class="etter"></div>`);
+  scene.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>{const s=d('dig','');if(d('ok')||s.length>=4)return;if(!minTur(s.length+1))return feil();pip(600+b.dataset.k*60,.08);del_('dig',s+b.dataset.k)});
+  knapp('#open',()=>{const s=d('dig','');if(d('ok'))return;if(s.length<4)return feil();if(s==='4826')del_('ok',1);else{feil();del_('dig','')}});
+  oppdater=()=>{const s=d('dig',''),ok=d('ok'),n=s.length+1;
+    $('.disp').textContent=ok?'OPEN':s.padEnd(4,'–');
+    $('.tur').innerHTML=ok?'✅ Safen går opp!':n>4?'Trykk på <b>OPEN</b>':`Tall ${n}: ${navn(n)} sin tur${L.agent===n?' – <b>det er deg!</b>':''}`;
+    scene.querySelectorAll('.pad button').forEach(b=>b.style.opacity=!ok&&n<=4&&minTur(n)?1:.35);
+    if(ok&&!apnet){apnet=true;$('.skap').classList.add('opp');$('#open').hidden=true;$('.pad').style.display='none';jippi();
+      vent(()=>{$('.etter').innerHTML='<button id="v">Gi batteriet til Bip</button>';knapp('#v',()=>neste(fra,{n:Date.now(),fil:'bipreddet.mp4',tekst:'BIP: Takk, agenter! Nå har jeg strøm igjen. Skynd dere ut i Dyrkehagen og finn den hemmelige lappen!'}))},1800)}};
+  oppdater();
+  hintKnapp(['Start med edderkoppen.','En edderkopp har 8 bein.','Halvparten av 8 er det første tallet.']);
 }
 
 /* bombeledninger */
@@ -261,7 +284,10 @@ const INTRO='God kveld, små mennesker. Jeg er professor Null. Klokka 21 skyter 
 function start(){
   const alt=L.agent&&(ref||L.kode==='-');
   if(!alt){
-    vis(`<h1>Nyttårsmysteriet</h1><img src="icon-192.png" width="110" style="border-radius:24px"><div class="boks">1. Skriv samme <b>spillkode</b> på alle telefonene (minst 6 tegn).<br><input id="kode" maxlength="20" autocomplete="off" value="${L.kode==='-'?'':L.kode}" style="width:100%"><br>2. Hvem er du?<br>${[1,2,3,4].map(i=>`<button class="sek ag" data-a="${i}">${NAVN[i]}</button>`).join('')}</div><button id="koble">Koble til</button><button class="sek" id="alene">Bare én telefon</button><div id="st"></div>`);
+    vis(`<h1>Nyttårsmysteriet</h1><img src="icon-192.png" width="110" style="border-radius:24px"><div class="boks">1. Skriv samme <b>spillkode</b> på alle telefonene (minst 6 tegn).<br><input id="kode" maxlength="20" autocomplete="off" value="${L.kode==='-'?'':L.kode}" style="width:100%"><br>2. Hvem er du?<br>${[1,2,3,4].map(i=>`<button class="sek ag" data-a="${i}">${NAVN[i]}</button>`).join('')}</div><button id="koble">Koble til</button><button class="sek" id="alene">Bare én telefon</button><div id="st"></div><p><button class="sek" id="mester" style="font-size:12px;opacity:.6">🎛 Spillmester</button></p>`);
+    knapp('#mester',async()=>{const k=$('#kode').value.trim().toLowerCase().replace(/[^a-z0-9æøå]/g,'');
+      if(k.length<6)return $('#st').textContent='Skriv spillkoden først (minst 6 tegn).';if(prompt('PIN for spillmester')!=='2027')return $('#st').textContent='Feil PIN.';
+      L.mester=true;L.agent=0;$('#st').textContent='Kobler til …';try{await kobleTil(k);vist=-1;bruk()}catch(e){L.mester=false;$('#st').textContent='Fikk ikke koblet til.'}});
     const merk=()=>scene.querySelectorAll('.ag').forEach(b=>b.style.background=+b.dataset.a===L.agent?'#f5c84c':'');
     scene.querySelectorAll('.ag').forEach(b=>b.onclick=()=>{L.agent=+b.dataset.a;lagre();merk()});merk();
     knapp('#alene',()=>{L.agent=L.agent||1;L.kode='-';G.agenter={[L.meg]:L.agent};lagre();tegn()});
@@ -271,30 +297,31 @@ function start(){
     return;
   }
   const lagt=[...new Set(Object.values(G.agenter||{}))].sort().map(n=>NAVN[n]).join(', ');
-  vis(`<h1>Nyttårsmysteriet</h1><p style="font-size:60px">🚀</p><div class="boks">En ond professor vil ta over verden. Dere er de eneste agentene som kan stoppe raketten før den skytes opp.</div><p>Du er agent ${navn(L.agent)}.<br>Tilkoblet: ${lagt}</p><button id="s">▶️ Start oppdraget</button><p class="liten">Start når alle er koblet til. Hold inne klokka i 2 sekunder for voksenmeny.</p>`);
+  vis(`<h1>Nyttårsmysteriet</h1><p style="font-size:60px">🚀</p><div class="boks">En ond professor vil ta over verden. Dere er de eneste agentene som kan stoppe raketten før den skytes opp.</div><p>Du er agent ${navn(L.agent)}.<br>Tilkoblet: ${lagt}</p><button id="s">▶️ Start oppdraget</button><p class="liten">Start når alle er koblet til.</p>`);
   oppdater=()=>{if(G.post===0)start()};
   knapp('#s',()=>{pip(440,.1);const n=new Date(),k21=new Date(n);k21.setHours(21,0,0,0);
     const slutt=(n.getMonth()===11&&n.getDate()===31&&n.getHours()>=19&&k21-n>0)?+k21:Date.now()+3600000;sett({slutt,post:1,d:null,film:{n:Date.now(),fil:'intro.mp4',tekst:INTRO}})});
 }
 /* hemmelige meldinger: [fra post, agent, tekst] */
 const SMS=[
-  [2,1,'HUSK til senere: Den første ledningen har samme farge som gresset om sommeren.'],
-  [5,2,'Jeg har hacket professoren: Koden til hengelås 1 begynner med 7. Ikke si det til professoren!'],
-  [9,3,'HUSK til senere: Følg godt med når professoren skryter. Han røper alltid for mye.'],
-  [11,4,'Signalet du skal lytte etter har tre bokstaver. Den første og den siste er like.'],
-  [13,3,'Den svarte ledningen er også en felle. Ikke rør den!'],
-  [13,2,'Den blå ledningen kuttes etter den hvite.'],
-  [13,4,'Den siste ledningen har samme farge som himmelen på en solskinnsdag.']];
+  [2,1,'Husk: Grønt gress kommer først.'],
+  [2,2,'Husk: En uke med dager går foran alt.'],
+  [4,3,'Husk: Når professoren skryter, røper han feller.'],
+  [6,4,'Husk: Et skip i nød roper med tre bokstaver.'],
+  [8,2,'Husk: Hvit snø før blå himmel.'],
+  [9,3,'Husk: Svart natt er en felle.'],
+  [10,1,'Husk: Hvite duer er professorens verste fiende.'],
+  [10,4,'Husk: Den blå himmelen kommer aller sist.']];
 function mine(){const tatt=Object.values(G.agenter||{});return SMS.filter(m=>G.post>=m[0]&&(m[1]===L.agent||(!tatt.includes(m[1])&&L.agent===Math.min(...tatt,L.agent))))}
 /* videoer som kan ses igjen: [fra post, fil, navn, tekst] */
-const FILMER=[[1,'intro.mp4','Professorens trussel',INTRO],[3,'lappA.mp4','Ved kjøleskapet','Så dere klarte kryssordet? Flaks! Men laseren min klarer dere aldri.'],[7,'lappB.mp4','Hemmelig melding fra Bip',"BIP: Psst! Jeg er Bip, roboten hans. Jeg vil hjelpe dere. Husk bokstaven D, som i drage!"],[10,'lappC.mp4','Ved postkassen','Brr, kaldt ute? Snart blir det varmt, når raketten min tar av! Skynd dere inn til reaktoren.'],[13,'lappD.mp4','Professoren skryter',"Ingen klarer bomben min! De røde og gule ledningene er bare feller. Ha ha!"],[16,'lappE.mp4','Bip i kontrollrommet',"BIP: Fort! Stoppordet er det motsatte av krig. Og alle må holde knappen samtidig!"]];
+const FILMER=[[1,'intro.mp4','Professorens trussel',INTRO],[3,'lappA.mp4','Ved kjøleskapet','Så dere klarte kryssordet? Flaks! Men laseren min klarer dere aldri.'],[7,'lappB.mp4','Hemmelig melding fra Bip',"BIP: Psst! Jeg er Bip, roboten hans. Jeg vil hjelpe dere. Husk bokstaven D, som i drage!"],[10,'lappC.mp4','Ved postkassen','Brr, kaldt ute? Snart blir det varmt, når raketten min tar av! Skynd dere inn til reaktoren.'],[12,'bipfanget.mp4','Bips batteri','Trodde dere Bip skulle få hjelpe dere? Ha ha! Jeg har tatt batteriet hans og låst det i safen. Uten strøm sier han ingenting!'],[13,'bipreddet.mp4','Bip er reddet','BIP: Takk, agenter! Nå har jeg strøm igjen. Skynd dere ut i Dyrkehagen og finn den hemmelige lappen!'],[14,'lappD.mp4','Professoren skryter',"Ingen klarer bomben min! De røde og gule ledningene er bare feller. Ha ha!"],[17,'lappE.mp4','Bip i kontrollrommet',"BIP: Fort! Stoppordet er det motsatte av krig. Og alle må holde knappen samtidig!"]];
 function meldinger(){
   const m=mine(),b=$('#innboks');b.hidden=!G.post;b.textContent=`📩 ${m.length}`;
   if(m.length<L.sett){L.sett=m.length;lagre()}
   if(m.length>L.sett){const ny=m.length-L.sett;L.sett=m.length;lagre();[0,.18].forEach(t=>pip(1400,.12,'sine',.25,t));navigator.vibrate&&navigator.vibrate(300);
     const e=document.createElement('button');e.id='varsel';e.textContent=`📩 Ny hemmelig melding til deg${ny>1?` (${ny})`:''} – trykk`;e.onclick=()=>{e.remove();innboks()};$('#varsel')&&$('#varsel').remove();document.body.appendChild(e)}
 }
-function innboks(){const e=$('#innlag');e.hidden=false;e.innerHTML=`<h2>Videoer</h2>${FILMER.map((f,i)=>G.post>=f[0]?`<button class="sek se" data-i="${i}">🎬 ${f[2]}</button>`:'').join('')}<h2>Meldinger til ${NAVN[L.agent]}</h2>${mine().map(m=>`<div class="boks">💬 ${m[2]}</div>`).join('')}<button id="lukkinn">Lukk</button>`;knapp('#lukkinn',()=>e.hidden=true);e.querySelectorAll('.se').forEach(k=>k.onclick=()=>{const f=FILMER[k.dataset.i];e.hidden=true;film(f[1],f[3])})}
+function innboks(){const e=$('#innlag');e.hidden=false;e.innerHTML=`<h2>Videoer</h2>${FILMER.map((f,i)=>G.post>=f[0]?`<button class="sek se" data-i="${i}">🎬 ${f[2]}</button>`:'').join('')}${mineHint().map(h=>`<div class="boks">💡 ${esc(h.t)}</div>`).join('')}<h2>Meldinger til ${NAVN[L.agent]}</h2>${mine().map(m=>`<div class="boks">💬 ${m[2]}</div>`).join('')}<button id="lukkinn">Lukk</button>`;knapp('#lukkinn',()=>e.hidden=true);e.querySelectorAll('.se').forEach(k=>k.onclick=()=>{const f=FILMER[k.dataset.i];e.hidden=true;film(f[1],f[3])})}
 
 const POSTER=[start,kryssord,
   lappPost('🧊 Kjøleskapet','Finn den hemmelige lappen ved kjøleskapet og skann den.','A','Så dere klarte kryssordet? Flaks! Men laseren min klarer dere aldri.',['Se godt på siden og inni døra.']),
@@ -304,12 +331,12 @@ const POSTER=[start,kryssord,
   liten('Hvilket dyr er Peppa?',[['🐷','Gris'],['🐶','Hund'],['🐰','Kanin']],0),
   puslespill,
   lappPost('📮 Ved postkassen','Finn lappen ved postkassen og skann den.','C','Brr, kaldt ute? Snart blir det varmt, når raketten min tar av! Skynd dere inn til reaktoren.',['Se under og bak postkassen. Bruk lommelykt.']),
-  reaktor,morse,
+  reaktor,morse,safe,
   lappPost('🥕 Dyrkehagen','Finn lappen i Dyrkehagen og skann den.','D','Ingen klarer bomben min! De røde og gule ledningene er bare feller. Ha ha!',['Se godt rundt bedene. Bruk lommelykt.']),
   ledninger,notter,
   lappPost('💳 Nøkkelkortet','Skann nøkkelkortet fra hengelås 2 for å komme inn i kontrollrommet.','E','BIP: Fort! Stoppordet er det motsatte av krig. Og alle må holde knappen samtidig!',['Det ligger bak hengelås 2.']),
   finale,vunnet];
-function tegn(){rydd.forEach(f=>f());rydd=[];oppdater=null;ferdigVist=-1;vist=G.post;$('#topp').hidden=G.post===0;(POSTER[G.post]||start)();meldinger();klokk()}
+function tegn(){if(L.mester&&ref){panel();klokk();return}rydd.forEach(f=>f());rydd=[];oppdater=null;ferdigVist=-1;vist=G.post;$('#topp').hidden=G.post===0;(POSTER[G.post]||start)();meldinger();klokk()}
 function klokk(){
   if(!G.post)return;const slutt_=G.post===POSTER.length-1, r=slutt_?(G.stoppet||0):Math.max(0,G.slutt-Date.now());
   const m=Math.floor(r/60000),s=Math.floor(r/1000)%60;$('#klokke').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
@@ -317,9 +344,76 @@ function klokk(){
   if(!slutt_){if(r===0){sett({slutt:Date.now()+300000});alert('Reservestrømmen slo inn! Agentene får 5 minutter til. Skynd dere!')}else if(r<=10000||(r<=300000&&s%30===0))pip(1000,.1)}
 }
 setInterval(klokk,1000);
+/* hint fra spillmesteren */
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mineHint=()=>Object.values(G.meld||{}).filter(h=>!h.til||h.til===L.agent);
+function hintvis(){
+  const gml=$('#hintvindu');if(gml&&+gml.dataset.post!==G.post)gml.remove();
+  const ny=Object.entries(G.meld||{}).filter(([n,h])=>+n>(L.hint||0)&&(!h.til||h.til===L.agent));
+  if(!ny.length)return;L.hint=Math.max(...ny.map(([n])=>+n));lagre();
+  const [,h]=ny[ny.length-1];if(h.post!==G.post)return;
+  $('#hintvindu')&&$('#hintvindu').remove();
+  const e=document.createElement('div');e.id='hintvindu';e.dataset.post=G.post;
+  e.style.cssText='position:fixed;inset:0;z-index:40;background:#000c;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center';
+  e.innerHTML=`<div class="boks" style="background:#10223e;border:2px solid #facc15;font-size:20px;max-width:340px"><div style="font-size:54px">💡</div><b style="color:#facc15">HINT FRA HOVEDKVARTERET</b><p>${esc(h.t)}</p><button>Forstått</button></div>`;
+  $('button',e).onclick=()=>e.remove();document.body.appendChild(e);[880,1175,1568].forEach((f,i)=>pip(f,.18,'triangle',.25,i*.14));navigator.vibrate&&navigator.vibrate(300);
+}
+
+/* spillmesterens skjerm: [tittel, fasit, hintforslag] per post */
+const MESTER=[
+ ['Venter på start','Trykk «Start oppdraget» på en av barnas telefoner.',[]],
+ ['Kryssord','RAKETT, BJØRN, SNØMANN, PLUTO, ELEFANT, SPION, VULKAN, PANDA, KOMPASS. Gult ord: KJØLESKAP.',['Har alle lest hintene sine høyt?','Det gule ordet står ovenfra og ned.','Det gule ordet holder maten kald.']],
+ ['Lapp ved kjøleskapet','Skann lapp A (reservekode ISBIT).',['Se godt på siden og inni døra.']],
+ ['Minsteagenten: Elsa','Anna',['Navnet hennes begynner på A.']],
+ ['Laserspeil','Strålen: bort, ned, venstre, ned, høyre, opp og ut til høyre.',['Følg strålen fra start, ett speil om gangen.','Snakk sammen: hvem har speilet der strålen går feil?']],
+ ['Kodeknekkeren (hengelås 1)','7314',['Start med linjene som utelukker tall.','Har dere lest alle hemmelige meldinger?','Koden begynner med 7.']],
+ ['Lapp i boksen','Skann lapp B (KOMET).',['Den ligger inni boksen.']],
+ ['Minsteagenten: Peppa','Gris',['Hun sier nøff.']],
+ ['Puslespill','Hver agent pusler sin del. Kartet: ut til postkassen.',['Se etter linjer som fortsetter til neste brikke.','Les hele kartet sammen når det er ferdig.']],
+ ['Lapp ved postkassen','Skann lapp C (UGLE).',['Se under og bak postkassen.']],
+ ['Reaktoren','Gjenta lys og lyd, fire runder. Hver har sin knapp.',['Husk når din farge kommer.','Tell høyt sammen mens lysene spilles.']],
+ ['Morsesignalet','SOS',['Tre bokstaver med en pause mellom.','Første og siste bokstav er like.','Det er et nødsignal.']],
+ ['Safen','4826 (Sofia, Josefine, Filipa, Albert)',['Hvilket hint kan løses helt alene?','Start med edderkoppen.','Tall nummer to er 8.']],
+ ['Lapp i Dyrkehagen','Skann lapp D (TROLL).',['Se godt rundt bedene.']],
+ ['Bombeledningene','GRØNN, så HVIT, så BLÅ.',['Les alle de gamle meldingene høyt, og se professorens siste video igjen.','Rød, gul og svart er feller.','Start med grønn.']],
+ ['Hjernenøttene (hengelås 2)','Sofia 2, Josefine 9, Filipa 5, Albert 8. Kode 2958.',['Les oppgaven sakte en gang til.','Sofia: regn baklengs.','Albert: den siste dagen sklir sneglen ikke ned.']],
+ ['Nøkkelkortet','Skann lapp E (DRAGE).',['Det ligger bak hengelås 2.']],
+ ['Finalen','FRED, så holder alle knappen samtidig.',['Dere har samlet bokstaver underveis. Husker dere dem?','Bokstavene er R, E, F og D.','Det motsatte av krig.']],
+ ['Ferdig','Raketten er stoppet.',[]]];
+function status(){
+  const p=G.post,t=[...Array(70)].map((_,i)=>d('i'+i));
+  if(p===1){let k=0;return ['RAKETT','BJØRN','SNØMANN','PLUTO','ELEFANT','SPION','VULKAN','PANDA','KOMPASS'].map((w,n)=>{const v=[...w].map(()=>t[k++]||'_').join('');return `${n+1}. ${esc(v)} ${v===w?'✅':''}`}).join('<br>')}
+  if(p===8)return [1,2,3,4].map(n=>`${NAVN[n]}: ${(d('r'+n)||[]).length&&d('r'+n).every((v,i)=>v===i)?'✅':'…'}`).join('<br>');
+  if(p===10)return d('q')?`Runde ${d('q').runde} av 4`:'Ikke startet';
+  if(p===12)return `Display: ${esc(d('dig','')||'–')}`;
+  if(p===14)return `${d('n',0)} av 3 ledninger kuttet`;
+  if(p===15)return [1,2,3,4].map(n=>`${NAVN[n]}: ${d('t'+n)?'✅':'…'}`).join('<br>');
+  const v=t.filter(Boolean).join('');return v?`Skrevet: ${esc(v)}`:'–';
+}
+function panel(){
+  const p=G.post,m=MESTER[p]||MESTER[0];$('#topp').hidden=!p;$('#innboks').hidden=true;
+  if(!$('#mpanel')||+$('#mpanel').dataset.post!==p){
+    const tekst=$('#mtekst')?$('#mtekst').value:'',til=$('#mtil')?$('#mtil').value:'0';
+    vis(`<div id="mpanel" data-post="${p}"><h2>🎛 Spillmester</h2><p>Post ${p} av ${MESTER.length-2}: <b>${m[0]}</b></p><div class="boks"><b>Fasit:</b> ${m[1]}</div><div class="boks"><b>Status:</b><div id="mstatus"></div></div><div class="liten" id="mhvem"></div>
+    <h2>Gi hint</h2><p>Til: <select id="mtil" style="font-size:18px;padding:6px"><option value="0">Alle</option>${[1,2,3,4].map(n=>`<option value="${n}">${NAVN[n]}</option>`).join('')}</select></p>${m[2].map((h,i)=>`<button class="sek forslag" data-i="${i}" style="display:block;width:100%;text-align:left">💡 ${h}</button>`).join('')}<p><input id="mtekst" placeholder="Skriv eget hint" style="width:100%"><button id="msend">Gi hint</button></p><div id="mlogg"></div>
+    <h2>Styring</h2><button class="sek" id="mhopp">Hopp over posten</button><button class="sek" id="mtid">+5 minutter</button><button class="sek" id="mny">Start helt på nytt</button><button class="sek" id="mut">Logg ut</button></div>`);
+    $('#mtekst').value=tekst;$('#mtil').value=til;
+    const send=t=>{if(!G.post||!t.trim())return;sett({['meld/'+Date.now()]:{til:+$('#mtil').value,t:t.trim(),post:G.post}})};
+    scene.querySelectorAll('.forslag').forEach(b=>b.onclick=()=>send(m[2][+b.dataset.i]));
+    knapp('#msend',()=>{send($('#mtekst').value);$('#mtekst').value=''});
+    knapp('#mhopp',()=>{if(G.post&&G.post<POSTER.length-1&&confirm('Hoppe over denne posten?'))sett({post:G.post+1,d:null,stoppet:Math.max(0,G.slutt-Date.now())})});
+    knapp('#mtid',()=>{if(G.post)sett({slutt:G.slutt+300000})});
+    knapp('#mny',()=>{if(confirm('Starte spillet på nytt for alle?'))sett({post:0,slutt:0,stoppet:0,d:null,film:null,meld:null})});
+    knapp('#mut',()=>{L.mester=false;L.kode='';L.G=null;G=tom();lagre();location.reload()});
+  }
+  $('#mstatus').innerHTML=status();
+  $('#mhvem').textContent='Tilkoblet: '+([...new Set(Object.values(G.agenter||{}))].sort().map(n=>NAVN[n]).join(', ')||'ingen');
+  $('#mlogg').innerHTML=Object.values(G.meld||{}).reverse().map(h=>`<div class="liten">Sendt til ${h.til?NAVN[h.til]:'alle'}: ${esc(h.t)}</div>`).join('');
+}
+
 /* voksenmeny */
 let hold;const kl=$('#klokke');
-kl.addEventListener('pointerdown',()=>hold=setTimeout(()=>{lag.hidden=false;lag.innerHTML='<h2>Voksenmeny</h2><button id="a">Hopp over posten</button><button id="b">+5 minutter</button><button id="c">Start helt på nytt</button><button class="sek" id="d">Lukk</button>';const l=()=>{lag.hidden=true;lag.innerHTML=''};knapp('#a',()=>{l();if(G.post<POSTER.length-1)sett({post:G.post+1,d:null,stoppet:Math.max(0,G.slutt-Date.now())})});knapp('#b',()=>{sett({slutt:G.slutt+300000});l()});knapp('#c',()=>{l();if(confirm('Starte spillet på nytt for alle?'))sett({post:0,slutt:0,stoppet:0,d:null,film:null})});knapp('#d',l)},2000));
+kl.addEventListener('pointerdown',()=>hold=setTimeout(()=>{lag.hidden=false;lag.innerHTML='<h2>Voksenmeny</h2><button id="a">Hopp over posten</button><button id="b">+5 minutter</button><button id="c">Start helt på nytt</button><button class="sek" id="d">Lukk</button>';const l=()=>{lag.hidden=true;lag.innerHTML=''};knapp('#a',()=>{l();if(G.post<POSTER.length-1)sett({post:G.post+1,d:null,stoppet:Math.max(0,G.slutt-Date.now())})});knapp('#b',()=>{sett({slutt:G.slutt+300000});l()});knapp('#c',()=>{l();if(confirm('Starte spillet på nytt for alle?'))sett({post:0,slutt:0,stoppet:0,d:null,film:null,meld:null})});knapp('#d',l)},2000));
 ['pointerup','pointerleave','pointercancel'].forEach(n=>kl.addEventListener(n,()=>clearTimeout(hold)));
 $('#innboks').onclick=innboks;
 (async()=>{

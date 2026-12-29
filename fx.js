@@ -19,7 +19,7 @@ const I={
  hjerne:ik('<path d="M24 10c-4-6-14-3-13 4-6 2-7 10-2 13-2 7 6 12 11 9 1 4 4 4 4 0zM24 10c4-6 14-3 13 4 6 2 7 10 2 13 2 7-6 12-11 9-1 4-4 4-4 0z"/>'),
  rakett:ik('<path d="M24 5c8 6 9 18 6 29H18c-3-11-2-23 6-29zM18 26l-7 8v6l8-6M30 26l7 8v6l-8-6M20 39l4 6 4-6"/><circle cx="24" cy="18" r="4"/>')};
 /* [ikon, kodenavn] per post */
-const O=[null,['nett','CYBERLÅS'],['qr','KALDT SPOR'],['stj','MINSTEAGENT'],['laser','SATELLITT'],['laas','HVELVET'],['qr','BOKSEN'],['stj','MINSTEAGENT'],['kart','KARTET'],['qr','UTEPOST'],['atom','REAKTOREN'],['radio','SIGNALET'],['qr','DYRKEHAGEN'],['saks','BOMBEN'],['hjerne','HJERNELÅS'],['qr','NØKKELKORT'],['rakett','NEDSTENGING']];
+const O=[null,['nett','CYBERLÅS'],['qr','KALDT SPOR'],['stj','MINSTEAGENT'],['laser','SATELLITT'],['laas','HVELVET'],['qr','BOKSEN'],['stj','MINSTEAGENT'],['kart','KARTET'],['qr','UTEPOST'],['atom','REAKTOREN'],['radio','SIGNALET'],['laas','REDD BIP'],['qr','DYRKEHAGEN'],['saks','BOMBEN'],['hjerne','HJERNELÅS'],['qr','NØKKELKORT'],['rakett','NEDSTENGING']];
 
 /* lyd */
 const lyd=(f,t,type,v,d)=>{try{pip(f,t,type,v,d)}catch(e){}};
@@ -52,14 +52,14 @@ let forrige=null;
 function pynt(){
   const post=G.post;
   document.body.classList.toggle('start',!post);
-  document.getElementById('hvem').textContent=L.agent?'AGENT '+NAVN[L.agent].toUpperCase():'';
+  document.getElementById('hvem').textContent=L.mester?'SPILLMESTER':L.agent?'AGENT '+NAVN[L.agent].toUpperCase():'';
   if(post!==forrige){
     if(forrige!==null&&post&&post<O.length){blits('overfor','<b>⚠ INNKOMMENDE OPPDRAG</b><span>dekrypterer …</span>',900);[220,330,660,990].forEach((f,i)=>lyd(f,.09,'sawtooth',.08,i*.08))}
     forrige=post;sc.classList.remove('inn');void sc.offsetWidth;sc.classList.add('inn');
   }
   const o=O[post];
   if(o&&!sc.querySelector('.banner,#v')){
-    const b=el('div','banner',`<div class="ikon">${I[o[0]]}</div><div><small>OPPDRAG ${String(post).padStart(2,'0')} AV ${O.length-1}</small><b>${o[1]}</b></div><em>${post>12?'KRITISK':post>6?'HØY':'MIDDELS'}<br><small>TRUSSEL</small></em>`);
+    const b=el('div','banner',`<div class="ikon">${I[o[0]]}</div><div><small>OPPDRAG ${String(post).padStart(2,'0')} AV ${O.length-1}</small><b>${o[1]}</b></div><em>${post>13?'KRITISK':post>6?'HØY':'MIDDELS'}<br><small>TRUSSEL</small></em>`);
     const s=el('div','steg',O.slice(1).map((_,i)=>`<i class="${i+1<post?'ok':i+1===post?'na':''}"></i>`).join(''));
     sc.prepend(b,s);
   }
@@ -82,11 +82,11 @@ function portrett(){
 new MutationObserver(portrett).observe(lg,{childList:true,subtree:true});
 
 /* siste fem minutter: rødt */
-setInterval(()=>{fare=G.post>0&&G.post<17&&G.slutt-Date.now()<300000;document.body.classList.toggle('fare',fare)},1000);
+setInterval(()=>{fare=G.post>0&&G.post<18&&G.slutt-Date.now()<300000;document.body.classList.toggle('fare',fare)},1000);
 
 /* professoren hacker seg inn av og til */
 const hån=['Jeg ser dere, små agenter …','Tikk, takk. Raketten min er snart klar!','Er det alt dere har? Ha ha ha!','Dere løser dette aldri i tide!','Bip! Slutt å hjelpe dem!'];let n=0;
-setInterval(()=>{if(!G.post||G.post>=16||!lg.hidden||document.hidden)return;[900,200,700,150].forEach((f,i)=>lyd(f,.1,'square',.1,i*.09));
+setInterval(()=>{if(!G.post||G.post>=17||!lg.hidden||document.hidden)return;[900,200,700,150].forEach((f,i)=>lyd(f,.1,'square',.1,i*.09));
   blits('hack',`<img src="prof.jpg" alt=""><div><small>SIGNALET ER HACKET</small>${hån[n++%hån.length]}</div>`,4500)},240000);
 
 /* oppstart */
