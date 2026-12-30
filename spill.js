@@ -42,7 +42,7 @@ const hvert=(f,ms)=>{const i=setInterval(f,ms);rydd.push(()=>clearInterval(i))};
 const vent=(f,ms)=>{const i=setTimeout(f,ms);rydd.push(()=>clearTimeout(i))};
 
 /* de fire agentene */
-const NAVN=['','Sofia','Josefine','Filipa','Albert'], FARGE=['','#ff5a6a','#4ade80','#60a5fa','#facc15'];
+const NAVN=['','Sofia','Josefine','Filippa','Albert'], FARGE=['','#ff5a6a','#4ade80','#60a5fa','#facc15'];
 /* min rolle: enten meg selv, eller en agent som ikke er koblet til */
 const minTur=n=>L.agent===n||!Object.values(G.agenter||{}).includes(n);
 const navn=n=>`<b style="color:${FARGE[n]}">${NAVN[n]}</b>`;
@@ -218,24 +218,52 @@ function morse(){
   hintKnapp(['Det er tre bokstaver, med en pause mellom hver.','Korte blink er prikker, lange er streker. Første og siste bokstav er like.','Det er nødsignalet alle agenter kjenner.']);
 }
 
+/* Bips batteri, tegnet likt som i filmen */
+function batteri(){
+  const lyn=(d,t)=>`<path d="${d}" fill="none" stroke="#dffcff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><animate attributeName="opacity" values="1;0;.8;0;1" dur="${t}s" repeatCount="indefinite"/></path>`;
+  return `<svg viewBox="0 0 160 200" style="height:92%;max-height:240px;filter:drop-shadow(0 0 14px #39d5ff) drop-shadow(0 0 30px #1b9dff88)" role="img" aria-label="Bips batteri">
+  <defs><linearGradient id="bk" x1="0" x2="1"><stop offset="0" stop-color="#0b8fd6"/><stop offset=".3" stop-color="#7df3ff"/><stop offset=".6" stop-color="#35d2ff"/><stop offset="1" stop-color="#0a74c2"/></linearGradient>
+  <linearGradient id="bl" x1="0" x2="1"><stop offset="0" stop-color="#0d2f8f"/><stop offset=".35" stop-color="#4d8dff"/><stop offset="1" stop-color="#0a2470"/></linearGradient></defs>
+  <rect x="66" y="10" width="28" height="16" rx="4" fill="#cfd8e3"/>
+  <rect x="42" y="22" width="76" height="32" rx="12" fill="url(#bl)"/><rect x="45" y="44" width="70" height="116" fill="url(#bk)"/><rect x="42" y="152" width="76" height="32" rx="12" fill="url(#bl)"/>
+  <rect x="53" y="50" width="7" height="102" rx="3" fill="#fff" opacity=".45"/>
+  <path d="M88 62 L62 108 H78 L70 146 L100 94 H83 Z" fill="#fff"/>
+  ${lyn('M45 92 L26 84 L34 70 L14 60',.5)}${lyn('M115 80 L136 90 L126 104 L148 116 L130 128 L115 122',.7)}${lyn('M45 130 L28 138 L36 150 L20 162',.9)}
+  ${[[22,36],[138,48],[12,110],[146,150],[30,184],[126,188]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="3" fill="#aef6ff"><animate attributeName="opacity" values="1;.1;1" dur="${.8+i*.2}s" repeatCount="indefinite"/></circle>`).join('')}</svg>`;
+}
+
 /* safen med Bips batteri */
 function safe(){
   const HINT=['Det første tallet er halvparten av det andre.','Det andre tallet er like mange bein som en edderkopp har.','Det tredje tallet er halvparten av det første.','Det siste tallet får du når du legger sammen det første og det tredje.'];
   const fra=vist;let apnet=false;
-  vis(`<style>.skap{position:relative;width:190px;height:150px;margin:10px auto;border:6px solid #8a94a6;border-radius:14px;background:#05080f;perspective:600px}
-  .skap .inni{font-size:66px;line-height:138px;text-align:center}.skap .dor{position:absolute;inset:0;border-radius:8px;background:linear-gradient(135deg,#9aa4b5,#4a5366);transform-origin:left center;transition:transform 1.6s ease-in-out;display:flex;align-items:center;justify-content:center;font-size:54px}
-  .skap.opp .dor{transform:rotateY(-112deg)}.disp{font:700 34px ui-monospace,Menlo,monospace;letter-spacing:8px;background:#021407;color:#4ade80;border:2px solid #1f8a4c;border-radius:10px;padding:8px;max-width:230px;margin:8px auto}
-  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:240px;margin:auto}.pad button{margin:0;padding:12px 0;font-size:24px;width:100%}</style>
-  <h2>🔋 Redd Bip!</h2><p>Professoren har låst Bips batteri i safen. Hver agent kjenner <b>ett hint</b>. Les det høyt! Tast ett tall hver.</p><div class="boks">${[1,2,3,4].map(n=>minTur(n)?`${navn(n)}: ${HINT[n-1]}`:`<span style="opacity:.55">🔒 ${navn(n)} vet noe mer</span>`).join('<br><br>')}</div>
-  <div class="skap"><div class="inni">🔋</div><div class="dor">🔒</div></div><div class="disp" aria-live="polite"></div><p class="tur"></p><div class="pad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button class="sek" data-k="${k}">${k}</button>`).join('')}<span></span><button class="sek" data-k="0">0</button></div><button id="open">OPEN</button><div class="etter"></div>`);
+  vis(`<style>.skap{position:relative;max-width:360px;margin:12px auto;perspective:900px;background:radial-gradient(circle,#0b2b45,#05080f 70%);border-radius:10px}
+  .skap .inni{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:90px;text-shadow:0 0 30px #3ee6ff}
+  .dor{position:relative;display:flex;gap:10px;align-items:stretch;padding:22px 10px;border-radius:10px;background:linear-gradient(160deg,#4d6072,#2c3a48 55%,#35475a);border:3px solid #1b2530;box-shadow:inset 0 0 0 2px #6f8598,inset 0 0 40px #0006;transform-origin:left center;transition:transform 1.8s ease-in-out;backface-visibility:hidden}
+  .dor:before,.dor:after{content:'';position:absolute;right:8px;width:8px;height:8px;border-radius:50%;background:#9fb0bf;box-shadow:inset 0 -2px 2px #0008}.dor:before{top:7px}.dor:after{bottom:7px}
+  .skap.opp .dor{transform:rotateY(-105deg);pointer-events:none}
+  .panel{display:flex;gap:10px;width:100%;background:#1d242c;border:2px solid #0d1218;border-radius:8px;padding:9px;box-shadow:0 3px 0 #0007,inset 0 1px 0 #ffffff22}
+  .crt{flex:1;min-width:0;background:radial-gradient(circle at 50% 40%,#0d3a20,#02140a 80%);border:4px solid #0a0f0c;border-radius:8px;padding:8px;text-align:left;font:10px/1.5 ui-monospace,Menlo,monospace;color:#5dff8f;text-shadow:0 0 5px #33ff66aa;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+  .crt:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 2px,#0005 2px 3px);pointer-events:none}
+  .crt .disp{font:700 30px ui-monospace,Menlo,monospace;letter-spacing:6px;text-align:center;border:1px solid #33ff6688;border-radius:4px;padding:6px 0;margin:6px 0;white-space:nowrap}
+  .taster{width:128px;flex:none}.taster button{margin:0;padding:0;width:100%;min-width:0;clip-path:none;border:0;border-radius:4px;color:#06210f;font:800 19px ui-monospace,Menlo,monospace;background:linear-gradient(#a6ff8a,#4fd83f);box-shadow:0 3px 0 #1d6b1d,0 0 8px #5dff5d66}
+  .taster button:active{transform:translateY(2px);box-shadow:0 1px 0 #1d6b1d}
+  #open{height:38px;margin-bottom:9px;font-size:16px;letter-spacing:3px}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.taster .pad button{height:36px}
+  .taster .pad button.null{grid-column:1/-1;background:linear-gradient(#ffb067,#d9622b);box-shadow:0 3px 0 #7a2f10}</style>
+  <h2>⚡ Redd Bip!</h2><p>Professoren har låst Bips batteri i safen. Hver agent kjenner <b>ett hint</b>. Les det høyt! Tast ett tall hver.</p><div class="boks">${[1,2,3,4].map(n=>minTur(n)?`${navn(n)}: ${HINT[n-1]}`:`<span style="opacity:.55">🔒 ${navn(n)} vet noe mer</span>`).join('<br><br>')}</div>
+  <p class="tur"></p><div class="skap"><div class="inni">${batteri()}</div><div class="dor"><div class="panel">
+    <div class="crt"><div>PROF. NULL SAFE v3.1<br>&gt; SIKKERHETSLÅS AKTIV<br>&gt; INNHOLD: BATTERI<br>&gt; TAST KODE:</div><div class="disp" aria-live="polite"></div><div class="logg">&gt; VENTER …</div></div>
+    <div class="taster"><button id="open">OPEN</button><div class="pad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button data-k="${k}">${k}</button>`).join('')}<button class="null" data-k="0">0</button></div></div>
+  </div></div></div><div class="etter"></div>`);
   scene.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>{const s=d('dig','');if(d('ok')||s.length>=4)return;if(!minTur(s.length+1))return feil();pip(600+b.dataset.k*60,.08);del_('dig',s+b.dataset.k)});
   knapp('#open',()=>{const s=d('dig','');if(d('ok'))return;if(s.length<4)return feil();if(s==='4826')del_('ok',1);else{feil();del_('dig','')}});
   oppdater=()=>{const s=d('dig',''),ok=d('ok'),n=s.length+1;
     $('.disp').textContent=ok?'OPEN':s.padEnd(4,'–');
+    $('.logg').textContent=ok?'> TILGANG ÅPNET':s.length?`> ${s.length} AV 4 TALL`:'> VENTER …';
     $('.tur').innerHTML=ok?'✅ Safen går opp!':n>4?'Trykk på <b>OPEN</b>':`Tall ${n}: ${navn(n)} sin tur${L.agent===n?' – <b>det er deg!</b>':''}`;
     scene.querySelectorAll('.pad button').forEach(b=>b.style.opacity=!ok&&n<=4&&minTur(n)?1:.35);
-    if(ok&&!apnet){apnet=true;$('.skap').classList.add('opp');$('#open').hidden=true;$('.pad').style.display='none';jippi();
-      vent(()=>{$('.etter').innerHTML='<button id="v">Gi batteriet til Bip</button>';knapp('#v',()=>neste(fra,{n:Date.now(),fil:'bipreddet.mp4',tekst:'BIP: Takk, agenter! Nå har jeg strøm igjen. Skynd dere ut i Dyrkehagen og finn den hemmelige lappen!'}))},1800)}};
+    if(ok&&!apnet){apnet=true;jippi();vent(()=>$('.skap').classList.add('opp'),900);
+      vent(()=>{$('.etter').innerHTML='<button id="v">Gi batteriet til Bip</button>';knapp('#v',()=>neste(fra,{n:Date.now(),fil:'bipreddet.mp4',tekst:'BIP: Takk, agenter! Nå har jeg strøm igjen. Skynd dere ut i Dyrkehagen og finn den hemmelige lappen!'}))},3000)}};
   oppdater();
   hintKnapp(['Start med edderkoppen.','En edderkopp har 8 bein.','Halvparten av 8 er det første tallet.']);
 }
@@ -332,7 +360,7 @@ const INTRO='God kveld, små mennesker. Jeg er professor Null. Klokka 21 skyter 
 function start(){
   const alt=L.agent&&(ref||L.kode==='-');
   if(!alt){
-    vis(`<h1>Nyttårsmysteriet</h1><img src="icon-192.png" width="110" style="border-radius:24px"><div class="boks">1. Skriv samme <b>spillkode</b> på alle telefonene (minst 6 tegn).<br><input id="kode" maxlength="20" autocomplete="off" value="${L.kode==='-'?'':L.kode}" style="width:100%"><br>2. Hvem er du?<br>${[1,2,3,4].map(i=>`<button class="sek ag" data-a="${i}">${NAVN[i]}</button>`).join('')}</div><button id="koble">Koble til</button><button class="sek" id="alene">Bare én telefon</button><div id="st"></div><p><button class="sek" id="mester" style="font-size:12px;opacity:.6">🎛 Spillmester</button></p>`);
+    vis(`<h1>Atomraketten</h1><img src="rakett-192.png" width="110" style="border-radius:24px"><div class="boks">1. Skriv samme <b>spillkode</b> på alle telefonene (minst 6 tegn).<br><input id="kode" maxlength="20" autocomplete="off" value="${L.kode==='-'?'':L.kode}" style="width:100%"><br>2. Hvem er du?<br>${[1,2,3,4].map(i=>`<button class="sek ag" data-a="${i}">${NAVN[i]}</button>`).join('')}</div><button id="koble">Koble til</button><button class="sek" id="alene">Bare én telefon</button><div id="st"></div><p><button class="sek" id="mester" style="font-size:12px;opacity:.6">🎛 Spillmester</button></p>`);
     knapp('#mester',async()=>{const k=$('#kode').value.trim().toLowerCase().replace(/[^a-z0-9æøå]/g,'');
       if(k.length<6)return $('#st').textContent='Skriv spillkoden først (minst 6 tegn).';if(prompt('PIN for spillmester')!=='2027')return $('#st').textContent='Feil PIN.';
       L.mester=true;L.agent=0;$('#st').textContent='Kobler til …';try{await kobleTil(k);vist=-1;bruk()}catch(e){L.mester=false;$('#st').textContent='Fikk ikke koblet til.'}});
@@ -345,7 +373,7 @@ function start(){
     return;
   }
   const lagt=[...new Set(Object.values(G.agenter||{}))].sort().map(n=>NAVN[n]).join(', ');
-  vis(`<h1>Nyttårsmysteriet</h1><p style="font-size:60px">🚀</p><div class="boks">En ond professor vil ta over verden. Dere er de eneste agentene som kan stoppe raketten før den skytes opp.</div><p>Du er agent ${navn(L.agent)}.<br>Tilkoblet: ${lagt}</p><button id="s">▶️ Start oppdraget</button><p class="liten">Start når alle er koblet til.</p><button class="sek" id="bytt">Bytt spiller</button>`);
+  vis(`<h1>Atomraketten</h1><p style="font-size:60px">🚀</p><div class="boks">En ond professor vil ta over verden. Dere er de eneste agentene som kan stoppe raketten før den skytes opp.</div><p>Du er agent ${navn(L.agent)}.<br>Tilkoblet: ${lagt}</p><button id="s">▶️ Start oppdraget</button><p class="liten">Start når alle er koblet til.</p><button class="sek" id="bytt">Bytt spiller</button>`);
   knapp('#bytt',byttSpiller);
   oppdater=()=>{if(G.post===0)start()};
   knapp('#s',()=>{pip(440,.1);const n=new Date(),k21=new Date(n);k21.setHours(21,0,0,0);
@@ -422,10 +450,10 @@ const MESTER=[
  ['Lapp ved postkassen','Skann lapp C (UGLE).',['Se under og bak postkassen.']],
  ['Reaktoren','Gjenta lys og lyd, fire runder. Hver har sin knapp.',['Husk når din farge kommer.','Tell høyt sammen mens lysene spilles.']],
  ['Morsesignalet','SOS',['Tre bokstaver med en pause mellom.','Første og siste bokstav er like.','Det er et nødsignal.']],
- ['Safen','4826 (Sofia, Josefine, Filipa, Albert)',['Hvilket hint kan løses helt alene?','Start med edderkoppen.','Tall nummer to er 8.']],
+ ['Safen','4826 (Sofia, Josefine, Filippa, Albert)',['Hvilket hint kan løses helt alene?','Start med edderkoppen.','Tall nummer to er 8.']],
  ['Lapp i Dyrkehagen','Skann lapp D (TROLL).',['Se godt rundt bedene.']],
  ['Bombeledningene','GRØNN, så HVIT, så BLÅ.',['Les alle de gamle meldingene høyt, og se professorens siste video igjen.','Rød, gul og svart er feller.','Start med grønn.']],
- ['Hjernenøttene (hengelås 2)','Sofia 2, Josefine 9, Filipa 5, Albert 8. Kode 2958.',['Les oppgaven sakte en gang til.','Sofia: regn baklengs.','Albert: den siste dagen sklir sneglen ikke ned.']],
+ ['Hjernenøttene (hengelås 2)','Sofia 2, Josefine 9, Filippa 5, Albert 8. Kode 2958.',['Les oppgaven sakte en gang til.','Sofia: regn baklengs.','Albert: den siste dagen sklir sneglen ikke ned.']],
  ['Nøkkelkortet','Skann lapp E (DRAGE).',['Det ligger bak hengelås 2.']],
  ['Finalen','FRED, så holder alle knappen samtidig.',['Dere har samlet bokstaver underveis. Husker dere dem?','Bokstavene er R, E, F og D.','Det motsatte av krig.']],
  ['Ferdig','Raketten er stoppet.',[]]];
