@@ -357,18 +357,27 @@ function vunnet(){
 
 /* start */
 const INTRO='God kveld, små mennesker. Jeg er professor Null. Klokka 21 skyter jeg opp atomraketten min, og da er verden min! Stoppkoden har jeg gjemt så godt at dere aldri finner den. Ha ha ha!';
+const AAPNER=+new Date('2026-12-31T20:00:00+01:00');
+function venteside(){
+  const hjemme=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+  vis(`<h1>Atomraketten</h1><img src="rakett-192.png" width="110" style="border-radius:24px"><p>Oppdraget åpner kl. 20.00</p><div id="ned" style="font-family:Orbitron,monospace;font-size:52px;color:#4ade80;margin:8px 0 16px"></div><div class="boks"><b>Gjør deg klar, agent:</b><br>${hjemme?'✅ Appen ligger på Hjem-skjermen.':'📲 Trykk <b>Del</b>-knappen i Safari og velg <b>Legg til på Hjem-skjerm</b>. Åpne så appen derfra.'}<br>🔋 Lad telefonen.<br>🔊 Skru opp lyden.<br>🪪 Ha agentkortet klart.</div><p><button class="sek" id="voksen" style="font-size:12px;opacity:.6">Voksen: åpne nå</button></p>`);
+  const tikk=()=>{const r=Math.ceil((AAPNER-Date.now())/1000);if(r<=0){tegn();return}const e=$('#ned');if(e)e.textContent=[r/3600,r%3600/60,r%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':')};
+  hvert(tikk,500);tikk();
+  knapp('#voksen',()=>{if(prompt('PIN for spillmester')!=='2027')return;L.tidlig=true;lagre();tegn()});
+}
 function start(){
+  if(!L.tidlig&&!L.mester&&Date.now()<AAPNER){venteside();return}
   const alt=L.agent&&(ref||L.kode==='-');
   if(!alt){
-    vis(`<h1>Atomraketten</h1><img src="rakett-192.png" width="110" style="border-radius:24px"><div class="boks">1. Skriv samme <b>spillkode</b> på alle telefonene (minst 6 tegn).<br><input id="kode" maxlength="20" autocomplete="off" value="${L.kode==='-'?'':L.kode}" style="width:100%"><br>2. Hvem er du?<br>${[1,2,3,4].map(i=>`<button class="sek ag" data-a="${i}">${NAVN[i]}</button>`).join('')}</div><button id="koble">Koble til</button><button class="sek" id="alene">Bare én telefon</button><div id="st"></div><p><button class="sek" id="mester" style="font-size:12px;opacity:.6">🎛 Spillmester</button></p>`);
+    vis(`<h1>Atomraketten</h1><img src="rakett-192.png" width="110" style="border-radius:24px"><div class="boks">1. Skriv samme <b>oppdragskode</b> på alle telefonene (minst 6 tegn).<br><input id="kode" maxlength="20" autocomplete="off" value="${L.kode==='-'?'':L.kode}" style="width:100%"><br>2. Hvem er du?<br>${[1,2,3,4].map(i=>`<button class="sek ag" data-a="${i}">${NAVN[i]}</button>`).join('')}</div><button id="koble">Koble til</button><button class="sek" id="alene">Bare én telefon</button><div id="st"></div><p><button class="sek" id="mester" style="font-size:12px;opacity:.6">🎛 Spillmester</button></p>`);
     knapp('#mester',async()=>{const k=$('#kode').value.trim().toLowerCase().replace(/[^a-z0-9æøå]/g,'');
-      if(k.length<6)return $('#st').textContent='Skriv spillkoden først (minst 6 tegn).';if(prompt('PIN for spillmester')!=='2027')return $('#st').textContent='Feil PIN.';
+      if(k.length<6)return $('#st').textContent='Skriv oppdragskoden først (minst 6 tegn).';if(prompt('PIN for spillmester')!=='2027')return $('#st').textContent='Feil PIN.';
       L.mester=true;L.agent=0;$('#st').textContent='Kobler til …';try{await kobleTil(k);vist=-1;bruk()}catch(e){L.mester=false;$('#st').textContent='Fikk ikke koblet til.'}});
     const merk=()=>scene.querySelectorAll('.ag').forEach(b=>b.style.background=+b.dataset.a===L.agent?'#f5c84c':'');
     scene.querySelectorAll('.ag').forEach(b=>b.onclick=()=>{L.agent=+b.dataset.a;lagre();merk()});merk();
     knapp('#alene',()=>{L.agent=L.agent||1;L.kode='-';G.agenter={[L.meg]:L.agent};lagre();tegn()});
     knapp('#koble',async()=>{const k=$('#kode').value.trim().toLowerCase().replace(/[^a-z0-9æøå]/g,'');
-      if(k.length<6)return $('#st').textContent='Spillkoden må ha minst 6 tegn.';if(!L.agent)return $('#st').textContent='Trykk på navnet ditt.';
+      if(k.length<6)return $('#st').textContent='Oppdragskoden må ha minst 6 tegn.';if(!L.agent)return $('#st').textContent='Trykk på navnet ditt.';
       $('#st').textContent='Kobler til …';try{await kobleTil(k);vist=-1;bruk()}catch(e){$('#st').textContent='Fikk ikke koblet til ('+(e.code||e.message)+').'}});
     return;
   }
